@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  CITIZEN
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String   // In a real app, always hash this!
+  role      Role     @default(CITIZEN)
+  createdAt DateTime @default(now())
+  reports   Report[] // Relation to their complaints
+
+  complaints Complaint[]
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  description String
+  status      String   @default("PENDING")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+model Complaint {
+  id          String   @id @default(cuid())
+  category    String   
+  title       String
+  ward        String
+  description String?
+  imageUrl    String?  
+  status      String   @default("PENDING") 
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
